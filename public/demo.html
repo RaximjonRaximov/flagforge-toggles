@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova Store · FlagForge live demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; } body { font-family:Inter,sans-serif; background:#f6f7fb; color:#14161f; }
+    .wrap { display:grid; grid-template-columns:1fr 320px; min-height:100vh; }
+    .shop { padding:22px 30px; } header { display:flex; align-items:center; gap:12px; margin-bottom:18px; } header b { font-size:22px; font-weight:800; } .live { margin-left:auto; font-size:12px; font-weight:600; padding:4px 10px; border-radius:20px; background:#e5e7eb; } .live.on { background:#dcfce7; color:#166534; }
+    .banner { border-radius:18px; padding:34px; color:#fff; transition:background .6s, box-shadow .6s; position:relative; overflow:hidden; }
+    .banner h1 { font-size:32px; letter-spacing:-.02em; } .banner p { opacity:.9; margin-top:6px; }
+    .banner.classic { background:linear-gradient(120deg,#334155,#0f172a); } .banner.winter { background:linear-gradient(120deg,#0ea5e9,#6366f1); } .banner.neon { background:linear-gradient(120deg,#d946ef,#7c3aed,#06b6d4); box-shadow:0 0 40px #d946ef66; }
+    .flash { animation:flash .9s; } @keyframes flash { 0% { outline:4px solid #7c5cff; outline-offset:4px; } 100% { outline:4px solid transparent; outline-offset:12px; } }
+    .grid { display:grid; gap:14px; margin-top:20px; transition:.3s; } .item { background:#fff; border-radius:14px; padding:14px; box-shadow:0 1px 3px #0001; } .item .img { height:90px; border-radius:10px; margin-bottom:10px; display:grid; place-items:center; font-size:38px; } .item b { display:block; font-size:14px; } .item span { color:#6b7280; font-size:13px; }
+    .row { display:flex; align-items:center; gap:12px; margin-top:22px; flex-wrap:wrap; }
+    .cta { padding:14px 22px; border:none; border-radius:12px; font:700 15px Inter; cursor:pointer; transition:.3s; } .cta.old { background:#e5e7eb; color:#111; } .cta.new { background:linear-gradient(90deg,#16a34a,#22c55e); color:#fff; box-shadow:0 8px 24px #22c55e55; }
+    .recs { margin-top:22px; background:#fff; border-radius:14px; padding:16px; } .recs h3 { font-size:14px; margin-bottom:10px; } .recs.off { background:#fef2f2; color:#991b1b; font-size:13px; }
+    aside { background:#0b0d12; color:#e7eaf2; padding:18px; font-size:13px; } aside h2 { font-size:14px; margin:14px 0 8px; color:#8a91a6; text-transform:uppercase; letter-spacing:.06em; } aside h2:first-child { margin-top:0; }
+    aside label { display:block; color:#8a91a6; font-size:12px; margin-top:8px; } aside input, aside select { width:100%; margin-top:4px; padding:7px 9px; border-radius:8px; border:1px solid #232836; background:#12151d; color:#fff; font:13px Inter; }
+    .fl { padding:8px 10px; border:1px solid #232836; border-radius:8px; margin-bottom:6px; transition:background .4s; } .fl.chg { background:#7c5cff44; } .fl code { color:#22d3ee; font-size:12px; } .fl div { color:#8a91a6; font-size:11px; margin-top:2px; } .fl b { float:right; font-family:monospace; color:#fff; }
+    .tip { color:#8a91a6; font-size:12px; line-height:1.5; margin-top:12px; } a { color:#22d3ee; }
+    @media (max-width:860px) { .wrap { grid-template-columns:1fr; } .shop { padding:14px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="shop">
+    <header><b>🛍 Nova Store</b><span class="muted" id="who"></span><span class="live" id="live">connecting…</span></header>
+    <div class="banner classic" id="banner"><h1 id="b-title">Everyday essentials</h1><p id="b-sub">Free delivery on orders over 300 000 so'm</p></div>
+    <div class="grid" id="grid"></div>
+    <div class="row"><button class="cta old" id="cta">Proceed to checkout</button><span id="cta-note" style="color:#6b7280;font-size:13px"></span></div>
+    <div class="recs" id="recs"></div>
+  </div>
+  <aside>
+    <h2>User context</h2>
+    <label>User key<input id="c-key" value="user-1234" /></label>
+    <label>Email<input id="c-email" value="ann@example.com" /></label>
+    <label>Country<select id="c-country"><option>UZ</option><option>KZ</option><option>US</option><option>DE</option></select></label>
+    <label>Platform<select id="c-platform"><option>web</option><option>ios</option><option>android</option></select></label>
+    <label>App version<input id="c-ver" value="3.4.1" /></label>
+    <button id="rand" style="margin-top:10px;width:100%;padding:8px;border-radius:8px;border:1px solid #232836;background:#1a1f2b;color:#fff;font:600 13px Inter;cursor:pointer">🎲 Random user</button>
+    <h2>Flags this user gets</h2><div id="flags"></div>
+    <p class="tip">Change a flag in the <a href="/" target="_blank">dashboard</a> and this page updates live, with no reload. Try email <code>someone@flagforge.dev</code> (beta segment), country <code>UZ</code>, or a few random users to see the 25% rollout of <code>new-checkout</code>.</p>
+  </aside>
+</div>
+<script src="/rules.js"></script>
+<script src="/sdk.js"></script>
+<script>
+const P = new URLSearchParams(location.hash.slice(1)), $ = s => document.querySelector(s);
+const ITEMS = [['🎧', 'Wireless headphones', '890 000'], ['⌚', 'Smart watch', '1 450 000'], ['👟', 'Running shoes', '620 000'], ['🎒', 'City backpack', '340 000'], ['☕', 'Coffee grinder', '410 000'], ['📚', 'Kindle', '1 290 000'], ['🕶', 'Sunglasses', '280 000'], ['🧴', 'Skin care set', '190 000'], ['🎮', 'Gamepad', '520 000'], ['💡', 'Smart lamp', '230 000'], ['🧸', 'Plush bear', '110 000'], ['🪴', 'Monstera', '150 000']];
+const THEMES = { classic: ['Everyday essentials', "Free delivery on orders over 300 000 so'm"], winter: ['❄ Winter sale: up to 40% off', 'Warm deals for cold days'], neon: ['⚡ Neon Nights', 'Midnight flash deals, until 03:00'] };
+const ctx = () => ({ key: $('#c-key').value, email: $('#c-email').value, country: $('#c-country').value, platform: $('#c-platform').value, appVersion: $('#c-ver').value });
+let ff;
+function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function render(changed = []) {
+  const theme = ff.variation('banner-theme', 'classic'), [t, s] = THEMES[theme] || THEMES.classic, b = $('#banner');
+  b.className = 'banner ' + (THEMES[theme] ? theme : 'classic'); $('#b-title').textContent = t; $('#b-sub').textContent = s;
+  const n = ff.variation('search-page-size', 20), cols = n >= 50 ? 6 : n >= 20 ? 4 : 2;
+  $('#grid').style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  $('#grid').innerHTML = ITEMS.slice(0, Math.min(ITEMS.length, n >= 50 ? 12 : n >= 20 ? 8 : 4)).map(([e, name, p], i) => `<div class="item"><div class="img" style="background:hsl(${i * 37},70%,92%)">${e}</div><b>${name}</b><span>${p} so'm</span></div>`).join('');
+  const nc = ff.variation('new-checkout', false); $('#cta').className = 'cta ' + (nc ? 'new' : 'old'); $('#cta').textContent = nc ? '⚡ One-click checkout' : 'Proceed to checkout';
+  $('#cta-note').textContent = nc ? 'new-checkout: ON' : 'new-checkout: OFF';
+  const recs = ff.variation('kill-switch.recommendations', true), r = $('#recs');
+  r.className = 'recs' + (recs ? '' : ' off'); r.innerHTML = recs ? `<h3>✨ Recommended for you</h3><div style="display:flex;gap:10px;font-size:28px">${ITEMS.slice(8).map(i => i[0]).join(' ')}</div>` : '⛔ Recommendations are disabled by the ops kill switch.';
+  $('#flags').innerHTML = ff.keys().map(k => { const d = ff.variationDetail(k); const why = { OFF: 'flag is off', TARGET_MATCH: 'individually targeted', RULE_MATCH: `rule ${(d.reason.ruleIndex ?? 0) + 1}${d.reason.ruleName ? ': ' + d.reason.ruleName : ''}`, FALLTHROUGH: d.reason.inRollout ? `rollout · bucket ${(d.reason.bucket / 1000).toFixed(1)}%` : 'default rule' }[d.reason?.kind] || ''; return `<div class="fl ${changed.includes(k) ? 'chg' : ''}"><code>${k}</code><b>${JSON.stringify(d.value)}</b><div>${why}</div></div>`; }).join('');
+  if (changed.includes('banner-theme')) flash(b); if (changed.includes('new-checkout')) flash($('#cta')); if (changed.includes('search-page-size')) flash($('#grid')); if (changed.includes('kill-switch.recommendations')) flash(r);
+  setTimeout(() => document.querySelectorAll('.fl.chg').forEach(x => x.classList.remove('chg')), 1200);
+  $('#who').textContent = '· ' + $('#c-key').value;
+}
+(async () => {
+  if (!P.get('key')) { document.body.innerHTML = '<p style="padding:30px">Open this demo from the FlagForge dashboard (▶ Live demo store).</p>'; return; }
+  ff = await FlagForge.init({ baseUrl: '', key: P.get('key'), context: ctx() });
+  ff.on('change', keys => render(keys));
+  ff.on('connection', on => { const l = $('#live'); l.className = 'live' + (on ? ' on' : ''); l.textContent = on ? `● live · ${P.get('env')}` : 'reconnecting…'; });
+  render();
+  let t; document.querySelectorAll('aside input, aside select').forEach(x => x.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => { await ff.identify(ctx()); render(); }, 250); }));
+  $('#rand').onclick = async () => { $('#c-key').value = 'user-' + Math.floor(Math.random() * 1e6); $('#c-country').value = ['UZ', 'KZ', 'US', 'DE'][Math.floor(Math.random() * 4)]; await ff.identify(ctx()); render(); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlagForge · feature flags</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚩</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="login" class="login hidden">
+    <form class="card" id="login-form">
+      <div class="brand big">🚩 Flag<span>Forge</span></div>
+      <p class="muted">Enter the admin key. The server prints it to the console on first start, or you can set the <code>ADMIN_KEY</code> env var.</p>
+      <input id="login-key" type="password" placeholder="ff_admin_…" autocomplete="current-password" required />
+      <input id="login-name" placeholder="Your name (shown in the audit log)" maxlength="40" />
+      <button class="btn primary wide">Sign in</button><p class="err" id="login-err"></p>
+    </form>
+  </div>
+
+  <div id="app" class="shell hidden">
+    <aside class="nav">
+      <div class="brand">🚩 Flag<span>Forge</span></div>
+      <a href="#/flags" data-nav="flags">⚑ Flags</a>
+      <a href="#/segments" data-nav="segments">◎ Segments</a>
+      <a href="#/audit" data-nav="audit">≡ Audit log</a>
+      <a href="#/sdk" data-nav="sdk">⌘ SDK &amp; keys</a>
+      <a href="#" id="open-demo">▶ Live demo store</a>
+      <div class="sp"></div>
+      <div class="conn" id="conn"></div>
+      <button class="link" id="logout">Sign out</button>
+    </aside>
+    <main class="main">
+      <div class="envbar"><span class="muted small">Environment</span><div class="envs" id="envs"></div></div>
+      <section id="v-flags" class="view"></section>
+      <section id="v-flag" class="view hidden"></section>
+      <section id="v-segments" class="view hidden"></section>
+      <section id="v-audit" class="view hidden"></section>
+      <section id="v-sdk" class="view hidden"></section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="m-new"><form class="card sheet" id="new-form">
+    <h2>Create flag</h2>
+    <label>Name<input id="n-name" placeholder="New checkout flow" required maxlength="80" /></label>
+    <label>Key<input id="n-key" placeholder="new-checkout" required class="mono" /></label>
+    <label>Type<select id="n-type"><option value="boolean">Boolean (on / off)</option><option value="string">String (multivariate)</option><option value="number">Number</option><option value="json">JSON</option></select></label>
+    <div id="n-vars" class="hidden"><label>Variations</label><div id="n-var-list"></div><button type="button" class="link" id="n-add-var">+ add variation</button></div>
+    <label>Description<input id="n-desc" maxlength="500" /></label>
+    <label>Tags<input id="n-tags" placeholder="checkout, web" /></label>
+    <label class="check"><input type="checkbox" id="n-temp" checked /> Temporary flag (remove it after the rollout)</label>
+    <p class="err" id="n-err"></p>
+    <div class="row end"><div class="sp"></div><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Create flag</button></div>
+  </form></div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/rules.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
